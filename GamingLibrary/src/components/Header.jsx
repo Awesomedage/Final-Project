@@ -2,14 +2,17 @@
 import './Header.css';
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { sanitizeInput } from '../utils/security';
 
 function Header({ onSearch }) {
   const [searchQuery, setSearchQuery] = useState('');
+  const { isAuthenticated, user, logout } = useAuth();
 
   const handleSearch = () => {
-    const trimmed = searchQuery.trim();
-    if (trimmed && onSearch) {
-      onSearch(trimmed);
+    const cleanQuery = sanitizeInput(searchQuery);
+    if (cleanQuery && onSearch) {
+      onSearch(cleanQuery);
     }
   };
 
@@ -25,6 +28,30 @@ function Header({ onSearch }) {
       <nav className="header-nav">
         <Link to="/" className="header-link">Home</Link>
         <Link to="/saved" className="header-link">Saved Games</Link>
+        {isAuthenticated ? (
+          <div className="header-auth-section" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.75rem' }}>
+            <span className="header-user" style={{ fontSize: '0.9rem', color: '#555' }}>
+              Hi, {user?.name}
+            </span>
+            <button 
+              onClick={logout} 
+              className="header-logout-btn"
+              style={{
+                padding: '0.3rem 0.6rem',
+                backgroundColor: '#dc3545',
+                color: '#fff',
+                border: 'none',
+                borderRadius: '4px',
+                cursor: 'pointer',
+                fontSize: '0.85rem'
+              }}
+            >
+              Logout
+            </button>
+          </div>
+        ) : (
+          <Link to="/login" className="header-link">Login</Link>
+        )}
       </nav>
       <div className="header-search">
         <input

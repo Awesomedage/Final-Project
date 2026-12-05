@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { getSteamGameDetails } from "../services/Steam";
 import { getBoardGameDetails } from "../services/BoardGame";
+import { sanitizeHtml } from "../utils/security";
 import "./GameDetailPage.css";
 
 function GameDetailPage() {
@@ -84,8 +85,7 @@ function GameDetailPage() {
           
           <div className="game-description">
             <h3>Description</h3>
-            <div dangerouslySetInnerHTML={{ __html: game.description }} />
-          </div>
+<div dangerouslySetInnerHTML={{ __html: sanitizeHtml(game.description) }} />          </div>
         </div>
       )}
     </div>

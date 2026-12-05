@@ -1,15 +1,23 @@
+// src/components/__tests__/Header.test.jsx
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi } from 'vitest';
 import Header from '../Header';
+import { AuthProvider } from '../../context/AuthContext';
+
+const renderWithAuth = (ui) => {
+  return render(
+    <MemoryRouter>
+      <AuthProvider>
+        {ui}
+      </AuthProvider>
+    </MemoryRouter>
+  );
+};
 
 describe('Header', () => {
   it('renders title, navigation links, and search input/button', () => {
-    render(
-      <MemoryRouter>
-        <Header onSearch={vi.fn()} />
-      </MemoryRouter>
-    );
+    renderWithAuth(<Header onSearch={vi.fn()} />);
 
     expect(screen.getByText('Gaming Library')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
@@ -21,11 +29,7 @@ describe('Header', () => {
   it('updates searchQuery state and calls onSearch on button click and Enter key', () => {
     const mockOnSearch = vi.fn();
 
-    render(
-      <MemoryRouter>
-        <Header onSearch={mockOnSearch} />
-      </MemoryRouter>
-    );
+    renderWithAuth(<Header onSearch={mockOnSearch} />);
 
     const input = screen.getByPlaceholderText('Search games...');
     const button = screen.getByRole('button', { name: 'Search' });
@@ -43,7 +47,7 @@ describe('Header', () => {
 
     // Press Enter with valid query
     fireEvent.change(input, { target: { value: 'Counter-Strike' } });
-    fireEvent.keyPress(input, { key: 'Enter', code: 'Enter', charCode: 13 });
+    fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', charCode: 13 });
     expect(mockOnSearch).toHaveBeenCalledWith('Counter-Strike');
   });
 });

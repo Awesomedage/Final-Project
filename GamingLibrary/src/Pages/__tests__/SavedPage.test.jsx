@@ -1,7 +1,22 @@
+// src/Pages/__tests__/SavedPage.test.jsx
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, beforeEach } from 'vitest';
 import SavedPage from '../SavedPage';
+import { AuthProvider } from '../../context/AuthContext';
+import { SavedGamesProvider } from '../../context/SavedGamesContext';
+
+const renderWithProviders = (ui) => {
+  return render(
+    <MemoryRouter>
+      <AuthProvider>
+        <SavedGamesProvider>
+          {ui}
+        </SavedGamesProvider>
+      </AuthProvider>
+    </MemoryRouter>
+  );
+};
 
 describe('SavedPage', () => {
   beforeEach(() => {
@@ -11,11 +26,7 @@ describe('SavedPage', () => {
   it('renders empty state message when savedGames is empty', () => {
     localStorage.setItem('savedGames', JSON.stringify([]));
 
-    render(
-      <MemoryRouter>
-        <SavedPage />
-      </MemoryRouter>
-    );
+    renderWithProviders(<SavedPage />);
 
     expect(screen.getByText('Your Saved Games')).toBeInTheDocument();
     expect(
@@ -34,11 +45,7 @@ describe('SavedPage', () => {
       ])
     );
 
-    render(
-      <MemoryRouter>
-        <SavedPage />
-      </MemoryRouter>
-    );
+    renderWithProviders(<SavedPage />);
 
     expect(screen.getByText('Catan')).toBeInTheDocument();
     expect(screen.getByText('Counter-Strike 2')).toBeInTheDocument();

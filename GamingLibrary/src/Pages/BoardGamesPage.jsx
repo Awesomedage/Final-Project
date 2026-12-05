@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import GameGrid from "../components/GameGrid";
 import LoadingSpinner from "../components/LoadingSpinner";
-import { searchBoardGames} from "../services/BoardGame";
+import { searchBoardGames, getFallbackBoardGames } from "../services/BoardGame";
 import "./BoardGamesPage.css";
 
 function BoardGamesPage() {

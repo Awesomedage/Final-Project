@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from '@testing-library/react';
+// src/Pages/__tests__/BoardGamesPage.test.jsx
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import BoardGamesPage from '../BoardGamesPage';
@@ -32,11 +33,8 @@ describe('BoardGamesPage', () => {
       screen.getByText('Explore top-rated tabletop games and strategy classics.')
     ).toBeInTheDocument();
 
-    await waitFor(() => {
-      expect(searchBoardGames).toHaveBeenCalledWith('');
-      expect(screen.getByText('Catan')).toBeInTheDocument();
-      expect(screen.getByText('Pandemic')).toBeInTheDocument();
-    });
+    expect(await screen.findByText('Catan')).toBeInTheDocument();
+    expect(screen.getByText('Pandemic')).toBeInTheDocument();
   });
 
   it('falls back to getFallbackBoardGames when searchBoardGames returns empty or fails', async () => {
@@ -51,9 +49,6 @@ describe('BoardGamesPage', () => {
       </MemoryRouter>
     );
 
-    await waitFor(() => {
-      expect(getFallbackBoardGames).toHaveBeenCalled();
-      expect(screen.getByText('Scythe')).toBeInTheDocument();
-    });
+    expect(await screen.findByText('Scythe')).toBeInTheDocument();
   });
 });

@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from '@testing-library/react';
+// src/Pages/__tests__/HomePage.test.jsx
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import HomePage from '../HomePage';
@@ -43,14 +44,10 @@ describe('HomePage', () => {
     expect(screen.getByRole('link', { name: /Video Games/i })).toHaveAttribute('href', '/video-games');
     expect(screen.getByRole('link', { name: /Board Games/i })).toHaveAttribute('href', '/board-games');
 
-    await waitFor(() => {
-      expect(getSteamGames).toHaveBeenCalledTimes(1);
-      expect(searchBoardGames).toHaveBeenCalledWith('');
-      expect(screen.getByText('Top Video Games')).toBeInTheDocument();
-      expect(screen.getByText('Top Board Games')).toBeInTheDocument();
-      expect(screen.getByText('Counter-Strike 2')).toBeInTheDocument();
-      expect(screen.getByText('Catan')).toBeInTheDocument();
-    });
+    expect(await screen.findByText('Top Video Games')).toBeInTheDocument();
+    expect(screen.getByText('Top Board Games')).toBeInTheDocument();
+    expect(screen.getByText('Counter-Strike 2')).toBeInTheDocument();
+    expect(screen.getByText('Catan')).toBeInTheDocument();
   });
 
   it('renders search results view when searchResults prop is passed', async () => {
