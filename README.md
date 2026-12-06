@@ -1,17 +1,19 @@
 # Gaming Library
 
 ## Project Description and Purpose
-**Gaming Library** is a single-page web application that enables users to discover, search, inspect, and bookmark both video games and tabletop board games in one unified catalog. Rather than switching between separate storefronts and databases, users can browse curated lists of popular PC titles and classic board games, view game descriptions and release details, and maintain a persistent personal collection of saved favorites.
+**Gaming Library** is a single-page web application that enables users to discover, search, inspect, and bookmark both video games and tabletop board games in one unified catalog. Rather than switching between separate storefronts and databases, users can browse curated lists of popular PC titles and classic board games, view game descriptions and release details, authenticate securely, and maintain a persistent, user-isolated personal collection of saved favorites.
 
 ---
 
 ## Technologies Used
-* **Frontend Framework:** React (Functional Components, Hooks: `useState`, `useEffect`)
-* **Routing:** React Router (`BrowserRouter`, `Routes`, `Route`, `Link`, `useParams`)
-* **Styling:** Custom modular CSS (`HomePage.css`, `BoardGamesPage.css`, `GameDetailPage.css`, `Header.css`, `GameCard.css`) with responsive media queries
-* **Build Tool & Dev Server:** Vite (`vite.config.js` with custom API proxy configuration)
-* **State Persistence:** Browser `localStorage` API for saving and retrieving user game collections
-* **Testing Suite:** Vitest, `jsdom`, React Testing Library (`@testing-library/react`), and `@testing-library/jest-dom`
+- **Frontend Framework:** React 18+ (Functional Components, Hooks: `useState`, `useEffect`, `useContext`)
+- **State Management:** React Context API (`AuthContext` for session management and `SavedGamesContext` for user-isolated saved collections)
+- **Routing:** React Router (`BrowserRouter`, `Routes`, `Route`, `Link`, `useParams`, `Navigate`, `Outlet`)
+- **Security & Sanitization:** DOMPurify (`dompurify`), custom input sanitization (`utils/security.js`), session-scoped CSRF token validation, and JWT session expiration tracking
+- **Styling:** Custom modular CSS (`HomePage.css`, `BoardGamesPage.css`, `GameDetailPage.css`, `Header.css`, `GameCard.css`, `AuthPages.css`) with responsive media queries
+- **Build Tool & Dev Server:** Vite (`vite.config.js` with custom API proxy configuration)
+- **State Persistence:** Tab-scoped `sessionStorage` (authentication state & CSRF tokens) and user-scoped `localStorage` (`savedGamesByUser` with guest fallback)
+- **Testing Suite:** Vitest, `jsdom`, React Testing Library (`@testing-library/react`), and `@testing-library/jest-dom`
 
 ---
 
@@ -42,6 +44,14 @@
    npm test
    ```
 
+---
+## Authentication & Security Architecture
+
+- **Session Management (src/context/AuthContext.jsx):** Uses tab-scoped sessionStorage to store JWT tokens, user metadata, and token expiration timestamps (authExpiry), automatically logging out expired sessions.
+- **Protected Routes (src/components/ProtectedRoute.jsx):** Guards private views (such as /saved) and redirects unauthenticated visitors to /login.
+- **User-Scoped Data Isolation (src/context/SavedGamesContext.jsx):** Segregates bookmarked games per user account under savedGamesByUser in localStorage while supporting a seamless guest fallback.
+  
+---
 ## Available Routes and Features
 
 | Route | Page Component | Description & Key Features |
@@ -52,6 +62,7 @@
 | `/game/:id` | `GameDetailPage` | Dynamically resolves game details by ID across Steam and BoardGameGeek services, displaying cover art, game type, and HTML descriptions. |
 | `/saved` | `SavedPage` | Reads from `localStorage` to display all games the user has bookmarked, or an empty-state prompt if none are saved. |
 | `/about` | `AboutPage` | Displays information about the Gaming Library application. |
+| `/NotFound` | `NotFoundPage` | Catches invalid URLs and renders a clean 404 navigation page.ss
 
 ### Core Application Features
 * **Global Search Bar (`Header`):** Allows users to submit queries via the Search button or `Enter` key to filter games from the home view.
@@ -119,5 +130,5 @@ details page: <img width="2246" height="1224" alt="image" src="https://github.co
 
 ## Upcoming Future Enhancement Plans
 * **Filtering and Sorting Controls:**  I plan on creating a filter and sorting feature to help users find gaming reataining to a specific genre
-* **User Accounts & Login system:** I plan on adding a login system and user accounts, so your saved list will be saved and other users can't see it.
+* **Backend Database Integration:** Migrate user authentication and savedGamesByUser storage from browser storage to a persistent cloud database with server-side JWT verification..
 
